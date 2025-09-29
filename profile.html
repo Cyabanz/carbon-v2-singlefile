@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carbon - Profile</title>
+    <link rel="stylesheet" href="css/profile.css">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <link rel="icon" type="image/x-icon" href="images/IMG_1118-removebg-preview.png">
+    <script type="module">
+        import { ratingService, authService, likeService, userDataService, friendsService } from './firebase-config.js';
+        import { authUI } from './auth-ui.js';
+        window.ratingService = ratingService;
+        window.authService = authService;
+        window.likeService = likeService;
+        window.userDataService = userDataService;
+        window.friendsService = friendsService;
+        window.authUI = authUI;
+    </script>
+</head>
+<body>
+    <nav class="nav">
+        <div class="nav-brand">
+            <img src="images/IMG_1118-removebg-preview.png" alt="Carbon Logo" class="nav-logo">
+            <span class="nav-title">Carbon</span>
+        </div>
+        <div class="nav-actions">
+            <button class="nav-btn" onclick="goBack()">
+                <i data-lucide="arrow-left"></i>
+                Back to Games
+            </button>
+            <button class="nav-btn" onclick="openSettings()">
+                <i data-lucide="settings"></i>
+                Settings
+            </button>
+        </div>
+    </nav>
+
+    <main class="profile-container">
+        <div class="profile-header">
+            <div class="profile-info">
+                <div class="profile-avatar">
+                    <i data-lucide="user"></i>
+                </div>
+                <div class="profile-details">
+                    <h1 id="profileName">Loading...</h1>
+                    <p id="profileEmail">Loading...</p>
+                    <div class="profile-stats">
+                        <div class="stat-item">
+                            <span class="stat-number" id="totalGamesPlayed">0</span>
+                            <span class="stat-label">Games Played</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="totalFavorites">0</span>
+                            <span class="stat-label">Favorites</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="totalRatings">0</span>
+                            <span class="stat-label">Ratings Given</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="profile-actions">
+                <button class="action-btn primary" onclick="editProfile()">
+                    <i data-lucide="edit"></i>
+                    Edit Profile
+                </button>
+                <button class="action-btn secondary" onclick="changeUser()">
+                    <i data-lucide="user-check"></i>
+                    Change User
+                </button>
+                <button class="action-btn danger" onclick="deleteAccount()">
+                    <i data-lucide="trash-2"></i>
+                    Delete Account
+                </button>
+            </div>
+        </div>
+
+        <div class="profile-content">
+            <div class="profile-section">
+                <div class="section-header">
+                    <h2>
+                        <i data-lucide="users"></i>
+                        Friends
+                    </h2>
+                    <div class="section-actions">
+                        <button class="section-btn" onclick="openAddFriend()">
+                            <i data-lucide="user-plus"></i>
+                            Add Friend
+                        </button>
+                        <span class="section-count" id="friendsCount">0 friends</span>
+                    </div>
+                </div>
+                <div class="section-content" id="friendsSection">
+                    <div class="friends-tabs">
+                        <button class="tab-btn active" onclick="showFriendsTab('friends')">
+                            <i data-lucide="users"></i>
+                            Friends
+                        </button>
+                        <button class="tab-btn" onclick="showFriendsTab('requests')">
+                            <i data-lucide="user-plus"></i>
+                            Requests
+                            <span class="notification-badge" id="requestsBadge" style="display: none;">0</span>
+                        </button>
+                        <button class="tab-btn" onclick="showFriendsTab('sent')">
+                            <i data-lucide="send"></i>
+                            Sent
+                        </button>
+                    </div>
+                    <div class="tab-content" id="friendsTabContent">
+                        <div class="loading-state">
+                            <i data-lucide="loader-2"></i>
+                            <span>Loading friends...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-section">
+                <div class="section-header">
+                    <h2>
+                        <i data-lucide="share-2"></i>
+                        Public Profile
+                    </h2>
+                    <div class="section-actions">
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="publicProfileToggle">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+                <div class="section-content" id="publicProfileSection">
+                    <div class="public-profile-info">
+                        <p>Make your profile public so friends can find you and see your gaming activity.</p>
+                        <div class="profile-link-container" id="profileLinkContainer" style="display: none;">
+                            <label for="profileLink">Your public profile link:</label>
+                            <div class="link-input-group">
+                                <input type="text" id="profileLink" readonly>
+                                <button class="copy-btn" onclick="copyProfileLink()">
+                                    <i data-lucide="copy"></i>
+                                    Copy
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-section">
+                <div class="section-header">
+                    <h2>
+                        <i data-lucide="clock"></i>
+                        Recent Activity
+                    </h2>
+                    <span class="section-count" id="activityCount">0 activities</span>
+                </div>
+                <div class="section-content" id="recentActivity">
+                    <div class="loading-state">
+                        <i data-lucide="loader-2"></i>
+                        <span>Loading recent activity...</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-section">
+                <div class="section-header">
+                    <h2>
+                        <i data-lucide="thumbs-up"></i>
+                        Liked Games
+                    </h2>
+                    <span class="section-count" id="likedCount">0 games</span>
+                </div>
+                <div class="section-content" id="likedGames">
+                    <div class="loading-state">
+                        <i data-lucide="loader-2"></i>
+                        <span>Loading liked games...</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-section">
+                <div class="section-header">
+                    <h2>
+                        <i data-lucide="heart"></i>
+                        Favorite Games
+                    </h2>
+                    <span class="section-count" id="favoritesCount">0 games</span>
+                </div>
+                <div class="section-content" id="favoriteGames">
+                    <div class="loading-state">
+                        <i data-lucide="loader-2"></i>
+                        <span>Loading favorite games...</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-section">
+                <div class="section-header">
+                    <h2>
+                        <i data-lucide="pin"></i>
+                        Pinned Games
+                    </h2>
+                    <span class="section-count" id="pinnedCount">0 games</span>
+                </div>
+                <div class="section-content" id="pinnedGames">
+                    <div class="loading-state">
+                        <i data-lucide="loader-2"></i>
+                        <span>Loading pinned games...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="auth-required-overlay" id="authRequiredOverlay" style="display: none;">
+        <div class="auth-required-content">
+            <div class="auth-required-icon">
+                <i data-lucide="lock"></i>
+            </div>
+            <h2>Sign In Required</h2>
+            <p>You need to sign in to view your profile and game data.</p>
+            <button class="auth-signin-btn" id="profileAuthSignin">
+                <i data-lucide="user"></i>
+                Sign In
+            </button>
+        </div>
+    </div>
+
+    <!-- Change User Modal -->
+    <div class="modal-overlay" id="changeUserModal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Change User Account</h3>
+                <button class="modal-close" onclick="closeChangeUserModal()">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-icon">
+                    <i data-lucide="user-check"></i>
+                </div>
+                <p>You will be signed out of your current account and can sign in with a different account.</p>
+                <div class="current-user-info">
+                    <div class="current-user-avatar">
+                        <i data-lucide="user"></i>
+                    </div>
+                    <div class="current-user-details">
+                        <span class="current-user-name" id="currentUserName">Current User</span>
+                        <span class="current-user-email" id="currentUserEmail">user@example.com</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="action-btn secondary" onclick="closeChangeUserModal()">
+                    <i data-lucide="x"></i>
+                    Cancel
+                </button>
+                <button class="action-btn primary" onclick="confirmChangeUser()">
+                    <i data-lucide="log-out"></i>
+                    Sign Out & Change User
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Account Modal -->
+    <div class="modal-overlay" id="deleteAccountModal" style="display: none;">
+        <div class="modal-content danger">
+            <div class="modal-header">
+                <h3>Delete Account</h3>
+                <button class="modal-close" onclick="closeDeleteAccountModal()">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-icon danger">
+                    <i data-lucide="alert-triangle"></i>
+                </div>
+                <h4>This action cannot be undone</h4>
+                <p>Deleting your account will permanently remove:</p>
+                <ul class="deletion-list">
+                    <li><i data-lucide="heart"></i> All your favorite games</li>
+                    <li><i data-lucide="pin"></i> All your pinned games</li>
+                    <li><i data-lucide="star"></i> All your game ratings</li>
+                    <li><i data-lucide="thumbs-up"></i> All your likes and dislikes</li>
+                    <li><i data-lucide="clock"></i> Your play history</li>
+                    <li><i data-lucide="user"></i> Your account profile</li>
+                </ul>
+                <div class="confirmation-input">
+                    <label for="deleteConfirmation">Type "DELETE" to confirm:</label>
+                    <input type="text" id="deleteConfirmation" placeholder="Type DELETE here">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="action-btn secondary" onclick="closeDeleteAccountModal()">
+                    <i data-lucide="x"></i>
+                    Cancel
+                </button>
+                <button class="action-btn danger" id="confirmDeleteBtn" onclick="confirmDeleteAccount()" disabled>
+                    <i data-lucide="trash-2"></i>
+                    Delete Account Forever
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Friend Modal -->
+    <div class="modal-overlay" id="addFriendModal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Friend</h3>
+                <button class="modal-close" onclick="closeAddFriendModal()">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-icon">
+                    <i data-lucide="user-plus"></i>
+                </div>
+                <p>Search for friends by their email address or username.</p>
+                <div class="search-input-group">
+                    <input type="text" id="friendSearchInput" placeholder="Enter email or username">
+                    <button class="search-btn" onclick="searchFriend()">
+                        <i data-lucide="search"></i>
+                        Search
+                    </button>
+                </div>
+                <div class="search-results" id="friendSearchResults" style="display: none;">
+                    <!-- Search results will appear here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let games = [];
+        let favoriteGames = [];
+        let pinnedGames = [];
+        let likedGames = [];
+        let recentActivity = [];
+        let gameRatings = {};
+        let gameLikes = {};
+        let friends = [];
+        let friendRequests = [];
+        let sentRequests = [];
+        let currentTab = 'friends';
+        let isPublicProfile = false;
+
+        function applyTheme(theme) {
+            document.body.className = theme;
+        }
+        
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'rose-pine';
+            applyTheme(savedTheme);
+            if (savedTheme === 'custom') {
+                const customGradient = JSON.parse(localStorage.getItem('customGradient')) || {
+                    start: '#eb6f92',
+                    end: '#9ccfd8',
+                    direction: '135deg'
+                };
+                const gradient = `linear-gradient(${customGradient.direction}, ${customGradient.start} 0%, ${customGradient.end} 100%)`;
+                document.documentElement.style.setProperty('--custom-gradient', gradient);
+                document.body.classList.add('custom-gradient');
+            }
+        }
+        
+        function loadThemeSettings() {
+            loadTheme();
+        }
+
+        async function initializeProfile() {
+            try {
+                currentUser = window.authService.getCurrentUser();
+                
+                if (!currentUser) {
+                    showAuthRequired();
+                    return;
+                }
+
+                const response = await fetch('games.json');
+                const data = await response.json();
+                games = [];
+                Object.values(data.categories).forEach(category => {
+                    games.push(...category.games);
+                });
+
+                await loadUserData();
+                
+                renderProfile();
+                
+            } catch (error) {
+                console.error('Error initializing profile:', error);
+                showError('Failed to load profile data');
+            }
+        }
+
+        async function loadUserData() {
+            try {
+                favoriteGames = await window.userDataService.getFavoriteGames();
+                pinnedGames = await window.userDataService.getPinnedGames();
+                recentActivity = await window.userDataService.getRecentlyPlayedGames();
+                gameRatings = await window.ratingService.getRatings();
+                gameLikes = await window.likeService.getLikes();
+
+                friends = await window.friendsService.getFriends();
+                friendRequests = await window.friendsService.getFriendRequests();
+                sentRequests = await window.friendsService.getSentRequests();
+
+                const userDoc = await window.friendsService.getPublicProfile(currentUser.uid);
+                isPublicProfile = userDoc?.isPublicProfile || false;
+
+                likedGames = games.filter(game => gameLikes[game.id] === 'like');
+
+            } catch (error) {
+                console.error('Error loading user data:', error);
+            }
+        }
+
+        function renderProfile() {
+            document.getElementById('profileName').textContent = currentUser.displayName || 'Anonymous User';
+            document.getElementById('profileEmail').textContent = currentUser.email;
+            
+            // Notify parent window about user data changes
+            if (window.opener) {
+                window.opener.postMessage({
+                    type: 'userDataUpdated',
+                    user: {
+                        displayName: currentUser.displayName,
+                        email: currentUser.email,
+                        photoURL: currentUser.photoURL
+                    }
+                }, '*');
+            }
+            
+            const avatar = document.querySelector('.profile-avatar');
+            if (currentUser.photoURL) {
+                avatar.innerHTML = `
+                    <img src="${currentUser.photoURL}" alt="Profile" />
+                    <div class="status-indicator online">
+                        <i data-lucide="circle"></i>
+                    </div>
+                `;
+            } else {
+                avatar.innerHTML = `
+                    <i data-lucide="user"></i>
+                    <div class="status-indicator online">
+                        <i data-lucide="circle"></i>
+                    </div>
+                `;
+            }
+
+            document.getElementById('totalGamesPlayed').textContent = recentActivity.length;
+            document.getElementById('totalFavorites').textContent = favoriteGames.length;
+            document.getElementById('totalRatings').textContent = Object.keys(gameRatings).length;
+
+            renderFriendsSection();
+            renderPublicProfileSection();
+            renderRecentActivity();
+            renderLikedGames();
+            renderFavoriteGames();
+            renderPinnedGames();
+        }
+
+        function renderRecentActivity() {
+            const container = document.getElementById('recentActivity');
+            const countEl = document.getElementById('activityCount');
+            
+            countEl.textContent = `${recentActivity.length} activities`;
+
+            if (recentActivity.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i data-lucide="clock"></i>
+                        <h3>No Recent Activity</h3>
+                        <p>Start playing games to see your activity here!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = recentActivity.slice(0, 10).map(activity => {
+                const timeAgo = getTimeAgo(new Date(activity.playedAt));
+                return `
+                    <div class="activity-card" onclick="playGame(${activity.id})">
+                        <div class="activity-image">
+                            <img src="${activity.image}" alt="${activity.title}" loading="lazy">
+                        </div>
+                        <div class="activity-info">
+                            <h4 class="activity-title">${activity.title}</h4>
+                            <p class="activity-category">${activity.category}</p>
+                            <div class="activity-meta">
+                                <span class="activity-time">
+                                    <i data-lucide="clock"></i>
+                                    ${timeAgo}
+                                </span>
+                                ${activity.playCount > 1 ? `<span class="activity-plays">${activity.playCount} plays</span>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function renderLikedGames() {
+            const container = document.getElementById('likedGames');
+            const countEl = document.getElementById('likedCount');
+            
+            countEl.textContent = `${likedGames.length} games`;
+
+            if (likedGames.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i data-lucide="thumbs-up"></i>
+                        <h3>No Liked Games</h3>
+                        <p>Like games to see them here!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="games-grid">
+                    ${likedGames.map(game => `
+                        <div class="game-card" onclick="playGame(${game.id})">
+                            <div class="game-image">
+                                <img src="${game.image}" alt="${game.title}" loading="lazy">
+                                <div class="game-overlay">
+                                    <button class="play-btn">
+                                        <i data-lucide="play"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="game-info">
+                                <h4 class="game-title">${game.title}</h4>
+                                <p class="game-category">${game.category}</p>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            lucide.createIcons();
+        }
+
+        function renderFavoriteGames() {
+            const container = document.getElementById('favoriteGames');
+            const countEl = document.getElementById('favoritesCount');
+            
+            countEl.textContent = `${favoriteGames.length} games`;
+
+            if (favoriteGames.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i data-lucide="heart"></i>
+                        <h3>No Favorite Games</h3>
+                        <p>Add games to favorites to see them here!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="games-grid">
+                    ${favoriteGames.map(game => `
+                        <div class="game-card" onclick="playGame(${game.id})">
+                            <div class="game-image">
+                                <img src="${game.image}" alt="${game.title}" loading="lazy">
+                                <div class="game-overlay">
+                                    <button class="play-btn">
+                                        <i data-lucide="play"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="game-info">
+                                <h4 class="game-title">${game.title}</h4>
+                                <p class="game-category">${game.category}</p>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            lucide.createIcons();
+        }
+
+        function renderPinnedGames() {
+            const container = document.getElementById('pinnedGames');
+            const countEl = document.getElementById('pinnedCount');
+            
+            countEl.textContent = `${pinnedGames.length} games`;
+
+            if (pinnedGames.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i data-lucide="pin"></i>
+                        <h3>No Pinned Games</h3>
+                        <p>Pin games to see them here!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="games-grid">
+                    ${pinnedGames.map(game => `
+                        <div class="game-card" onclick="playGame(${game.id})">
+                            <div class="game-image">
+                                <img src="${game.image}" alt="${game.title}" loading="lazy">
+                                <div class="game-overlay">
+                                    <button class="play-btn">
+                                        <i data-lucide="play"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="game-info">
+                                <h4 class="game-title">${game.title}</h4>
+                                <p class="game-category">${game.category}</p>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            lucide.createIcons();
+        }
+
+        function showAuthRequired() {
+            document.getElementById('authRequiredOverlay').style.display = 'flex';
+            
+            document.getElementById('profileAuthSignin').addEventListener('click', () => {
+                window.authUI.showModal(false);
+            });
+        }
+
+        function getTimeAgo(date) {
+            const now = new Date();
+            const diffInMinutes = Math.floor((now - date) / (1000 * 60));
+            
+            if (diffInMinutes < 1) return 'Just now';
+            if (diffInMinutes < 60) return `${diffInMinutes}m ago`;
+            
+            const diffInHours = Math.floor(diffInMinutes / 60);
+            if (diffInHours < 24) return `${diffInHours}h ago`;
+            
+            const diffInDays = Math.floor(diffInHours / 24);
+            if (diffInDays < 7) return `${diffInDays}d ago`;
+            
+            return `${Math.floor(diffInDays / 7)}w ago`;
+        }
+
+        function playGame(gameId) {
+            window.location.href = `play.html?id=${gameId}`;
+        }
+
+        function goBack() {
+            window.location.href = 'games.html';
+        }
+
+        function openSettings() {
+            window.location.href = 'settings.html';
+        }
+
+        function editProfile() {
+            alert('Profile editing coming soon!');
+        }
+
+        function changeUser() {
+            if (!currentUser) return;
+            
+            document.getElementById('currentUserName').textContent = currentUser.displayName || 'Anonymous User';
+            document.getElementById('currentUserEmail').textContent = currentUser.email;
+            
+            const avatar = document.querySelector('.current-user-avatar');
+            if (currentUser.photoURL) {
+                avatar.innerHTML = `<img src="${currentUser.photoURL}" alt="Profile" />`;
+            } else {
+                avatar.innerHTML = '<i data-lucide="user"></i>';
+            }
+            
+            document.getElementById('changeUserModal').style.display = 'flex';
+            lucide.createIcons();
+        }
+
+        function closeChangeUserModal() {
+            document.getElementById('changeUserModal').style.display = 'none';
+        }
+
+        async function confirmChangeUser() {
+            try {
+                await window.authService.signOut();
+                closeChangeUserModal();
+            } catch (error) {
+                console.error('Error signing out:', error);
+                showError('Failed to sign out. Please try again.');
+            }
+        }
+
+        function deleteAccount() {
+            document.getElementById('deleteAccountModal').style.display = 'flex';
+            
+            const confirmInput = document.getElementById('deleteConfirmation');
+            confirmInput.value = '';
+            document.getElementById('confirmDeleteBtn').disabled = true;
+            
+            confirmInput.addEventListener('input', handleDeleteConfirmationInput);
+            
+            lucide.createIcons();
+        }
+
+        function closeDeleteAccountModal() {
+            document.getElementById('deleteAccountModal').style.display = 'none';
+            
+            const confirmInput = document.getElementById('deleteConfirmation');
+            confirmInput.removeEventListener('input', handleDeleteConfirmationInput);
+        }
+
+        function handleDeleteConfirmationInput(event) {
+            const confirmBtn = document.getElementById('confirmDeleteBtn');
+            const isValid = event.target.value.trim().toUpperCase() === 'DELETE';
+            confirmBtn.disabled = !isValid;
+        }
+
+        async function confirmDeleteAccount() {
+            if (!currentUser) return;
+            
+            const confirmInput = document.getElementById('deleteConfirmation');
+            if (confirmInput.value.trim().toUpperCase() !== 'DELETE') {
+                showError('Please type DELETE to confirm account deletion');
+                return;
+            }
+
+            try {
+                const confirmBtn = document.getElementById('confirmDeleteBtn');
+                const originalText = confirmBtn.innerHTML;
+                confirmBtn.innerHTML = '<i data-lucide="loader-2"></i> Deleting...';
+                confirmBtn.disabled = true;
+                lucide.createIcons();
+
+                await deleteUserAccount();
+                
+                closeDeleteAccountModal();
+                window.location.href = 'games.html';
+                
+            } catch (error) {
+                console.error('Error deleting account:', error);
+                showError('Failed to delete account. Please try again.');
+                
+                const confirmBtn = document.getElementById('confirmDeleteBtn');
+                confirmBtn.innerHTML = '<i data-lucide="trash-2"></i> Delete Account Forever';
+                confirmBtn.disabled = false;
+                lucide.createIcons();
+            }
+        }
+
+        async function deleteUserAccount() {
+            
+            
+            try {
+                await window.authService.signOut();
+                alert('Account deletion requested. In a production environment, this would permanently delete your account and all associated data.');
+            } catch (error) {
+                throw new Error('Failed to process account deletion');
+            }
+        }
+
+        function renderFriendsSection() {
+            document.getElementById('friendsCount').textContent = `${friends.length} friends`;
+            
+            const requestsBadge = document.getElementById('requestsBadge');
+            if (friendRequests.length > 0) {
+                requestsBadge.textContent = friendRequests.length;
+                requestsBadge.style.display = 'inline';
+            } else {
+                requestsBadge.style.display = 'none';
+            }
+            
+            showFriendsTab(currentTab);
+        }
+
+        function showFriendsTab(tab) {
+            currentTab = tab;
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event?.target.classList.add('active') || document.querySelector(`[onclick="showFriendsTab('${tab}')"]`).classList.add('active');
+            
+            const container = document.getElementById('friendsTabContent');
+            
+            switch(tab) {
+                case 'friends':
+                    renderFriends(container);
+                    break;
+                case 'requests':
+                    renderFriendRequests(container);
+                    break;
+                case 'sent':
+                    renderSentRequests(container);
+                    break;
+            }
+        }
+
+        function renderFriends(container) {
+            if (friends.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i data-lucide="users"></i>
+                        <h3>No Friends Yet</h3>
+                        <p>Add friends to see what games they're playing!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = friends.map(friend => {
+                const statusIcon = friend.isOnline ? 'circle' : 'circle-off';
+                const statusClass = friend.isOnline ? 'online' : 'offline';
+                const currentGame = friend.currentlyPlaying;
+                
+                return `
+                    <div class="friend-card">
+                        <div class="friend-avatar">
+                            ${friend.photoURL ? 
+                                `<img src="${friend.photoURL}" alt="${friend.displayName}">` :
+                                `<i data-lucide="user"></i>`
+                            }
+                            <div class="status-indicator ${statusClass}">
+                                <i data-lucide="${statusIcon}"></i>
+                            </div>
+                        </div>
+                        <div class="friend-info">
+                            <h4 class="friend-name">${friend.displayName || 'Anonymous'}</h4>
+                            <p class="friend-email">${friend.email}</p>
+                            ${currentGame ? 
+                                `<div class="currently-playing">
+                                    <i data-lucide="gamepad-2"></i>
+                                    <span>Playing ${currentGame.title}</span>
+                                </div>` :
+                                `<div class="friend-status">
+                                    <i data-lucide="${statusIcon}"></i>
+                                    <span>${friend.isOnline ? 'Online' : 'Offline'}</span>
+                                </div>`
+                            }
+                        </div>
+                        <div class="friend-actions">
+                            ${currentGame ? 
+                                `<button class="friend-btn primary" onclick="playGame(${currentGame.id})">
+                                    <i data-lucide="play"></i>
+                                    Join Game
+                                </button>` : ''
+                            }
+                            <button class="friend-btn danger" onclick="removeFriend('${friend.id}')">
+                                <i data-lucide="user-minus"></i>
+                                Remove
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function renderFriendRequests(container) {
+            if (friendRequests.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i data-lucide="user-plus"></i>
+                        <h3>No Friend Requests</h3>
+                        <p>Friend requests will appear here.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = friendRequests.map(request => `
+                <div class="friend-card">
+                    <div class="friend-avatar">
+                        ${request.photoURL ? 
+                            `<img src="${request.photoURL}" alt="${request.displayName}">` :
+                            `<i data-lucide="user"></i>`
+                        }
+                    </div>
+                    <div class="friend-info">
+                        <h4 class="friend-name">${request.displayName || 'Anonymous'}</h4>
+                        <p class="friend-email">${request.email}</p>
+                        <div class="friend-status">
+                            <i data-lucide="user-plus"></i>
+                            <span>Wants to be friends</span>
+                        </div>
+                    </div>
+                    <div class="friend-actions">
+                        <button class="friend-btn primary" onclick="acceptFriendRequest('${request.id}')">
+                            <i data-lucide="check"></i>
+                            Accept
+                        </button>
+                        <button class="friend-btn secondary" onclick="rejectFriendRequest('${request.id}')">
+                            <i data-lucide="x"></i>
+                            Reject
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function renderSentRequests(container) {
+            if (sentRequests.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i data-lucide="send"></i>
+                        <h3>No Sent Requests</h3>
+                        <p>Friend requests you've sent will appear here.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = sentRequests.map(request => `
+                <div class="friend-card">
+                    <div class="friend-avatar">
+                        ${request.photoURL ? 
+                            `<img src="${request.photoURL}" alt="${request.displayName}">` :
+                            `<i data-lucide="user"></i>`
+                        }
+                    </div>
+                    <div class="friend-info">
+                        <h4 class="friend-name">${request.displayName || 'Anonymous'}</h4>
+                        <p class="friend-email">${request.email}</p>
+                        <div class="friend-status">
+                            <i data-lucide="clock"></i>
+                            <span>Request pending</span>
+                        </div>
+                    </div>
+                    <div class="friend-actions">
+                        <button class="friend-btn secondary" onclick="cancelFriendRequest('${request.id}')">
+                            <i data-lucide="x"></i>
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function renderPublicProfileSection() {
+            const toggle = document.getElementById('publicProfileToggle');
+            const linkContainer = document.getElementById('profileLinkContainer');
+            const linkInput = document.getElementById('profileLink');
+            
+            toggle.checked = isPublicProfile;
+            
+            if (isPublicProfile) {
+                linkContainer.style.display = 'block';
+                linkInput.value = `${window.location.origin}/profile.html?user=${currentUser.uid}`;
+            } else {
+                linkContainer.style.display = 'none';
+            }
+            
+            toggle.addEventListener('change', togglePublicProfile);
+        }
+
+        async function acceptFriendRequest(friendId) {
+            try {
+                await window.friendsService.acceptFriendRequest(friendId);
+                await loadUserData();
+                renderFriendsSection();
+            } catch (error) {
+                console.error('Error accepting friend request:', error);
+                showError('Failed to accept friend request');
+            }
+        }
+
+        async function rejectFriendRequest(friendId) {
+            try {
+                await window.friendsService.rejectFriendRequest(friendId);
+                await loadUserData();
+                renderFriendsSection();
+            } catch (error) {
+                console.error('Error rejecting friend request:', error);
+                showError('Failed to reject friend request');
+            }
+        }
+
+        async function removeFriend(friendId) {
+            if (!confirm('Are you sure you want to remove this friend?')) return;
+            
+            try {
+                await window.friendsService.removeFriend(friendId);
+                await loadUserData();
+                renderFriendsSection();
+            } catch (error) {
+                console.error('Error removing friend:', error);
+                showError('Failed to remove friend');
+            }
+        }
+
+        async function cancelFriendRequest(friendId) {
+            try {
+                await window.friendsService.rejectFriendRequest(friendId);
+                await loadUserData();
+                renderFriendsSection();
+            } catch (error) {
+                console.error('Error canceling friend request:', error);
+                showError('Failed to cancel friend request');
+            }
+        }
+
+        function openAddFriend() {
+            document.getElementById('addFriendModal').style.display = 'flex';
+            document.getElementById('friendSearchInput').focus();
+        }
+
+        function closeAddFriendModal() {
+            document.getElementById('addFriendModal').style.display = 'none';
+            document.getElementById('friendSearchInput').value = '';
+            document.getElementById('friendSearchResults').style.display = 'none';
+        }
+
+        async function searchFriend() {
+            const query = document.getElementById('friendSearchInput').value.trim();
+            if (!query) return;
+
+            const resultsContainer = document.getElementById('friendSearchResults');
+            resultsContainer.innerHTML = `
+                <div class="loading-state">
+                    <i data-lucide="loader-2"></i>
+                    <span>Searching...</span>
+                </div>
+            `;
+            resultsContainer.style.display = 'block';
+
+            try {
+                const results = await window.friendsService.searchUsers(query);
+                
+                if (results.length === 0) {
+                    resultsContainer.innerHTML = `
+                        <div class="empty-state">
+                            <i data-lucide="search"></i>
+                            <h3>No Users Found</h3>
+                            <p>No public profiles match your search.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                resultsContainer.innerHTML = results.map(user => {
+                    const isAlreadyFriend = friends.some(f => f.id === user.id);
+                    const hasSentRequest = sentRequests.some(r => r.id === user.id);
+                    const hasReceivedRequest = friendRequests.some(r => r.id === user.id);
+                    
+                    let actionButton = '';
+                    if (isAlreadyFriend) {
+                        actionButton = '<span class="friend-status-text">Already friends</span>';
+                    } else if (hasSentRequest) {
+                        actionButton = '<span class="friend-status-text">Request sent</span>';
+                    } else if (hasReceivedRequest) {
+                        actionButton = `<button class="friend-btn primary" onclick="acceptFriendRequest('${user.id}')">Accept Request</button>`;
+                    } else {
+                        actionButton = `<button class="friend-btn primary" onclick="sendFriendRequest('${user.id}')">Add Friend</button>`;
+                    }
+                    
+                    return `
+                        <div class="search-result">
+                            <div class="friend-avatar">
+                                ${user.photoURL ? 
+                                    `<img src="${user.photoURL}" alt="${user.displayName}">` :
+                                    `<i data-lucide="user"></i>`
+                                }
+                            </div>
+                            <div class="friend-info">
+                                <h4 class="friend-name">${user.displayName || 'Anonymous'}</h4>
+                                <p class="friend-email">${user.email}</p>
+                                ${user.currentlyPlaying ? 
+                                    `<div class="currently-playing">
+                                        <i data-lucide="gamepad-2"></i>
+                                        <span>Playing ${user.currentlyPlaying.title}</span>
+                                    </div>` : ''
+                                }
+                            </div>
+                            <div class="friend-actions">
+                                ${actionButton}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                lucide.createIcons();
+            } catch (error) {
+                console.error('Error searching friends:', error);
+                resultsContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i data-lucide="alert-triangle"></i>
+                        <h3>Search Failed</h3>
+                        <p>Failed to search for users. Please try again.</p>
+                    </div>
+                `;
+            }
+        }
+
+        async function sendFriendRequest(friendId) {
+            try {
+                await window.friendsService.sendFriendRequest(friendId);
+                closeAddFriendModal();
+                await loadUserData();
+                renderFriendsSection();
+            } catch (error) {
+                console.error('Error sending friend request:', error);
+                showError('Failed to send friend request');
+            }
+        }
+
+        async function togglePublicProfile() {
+            const toggle = document.getElementById('publicProfileToggle');
+            const newValue = toggle.checked;
+            
+            try {
+                await window.friendsService.updatePublicProfile(newValue);
+                isPublicProfile = newValue;
+                renderPublicProfileSection();
+            } catch (error) {
+                console.error('Error updating public profile:', error);
+                toggle.checked = !newValue; // Revert toggle
+                showError('Failed to update public profile setting');
+            }
+        }
+
+        function copyProfileLink() {
+            const linkInput = document.getElementById('profileLink');
+            linkInput.select();
+            linkInput.setSelectionRange(0, 99999);
+            
+            try {
+                document.execCommand('copy');
+                
+                const copyBtn = document.querySelector('.copy-btn');
+                const originalText = copyBtn.innerHTML;
+                copyBtn.innerHTML = '<i data-lucide="check"></i> Copied!';
+                setTimeout(() => {
+                    copyBtn.innerHTML = originalText;
+                    lucide.createIcons();
+                }, 2000);
+            } catch (error) {
+                console.error('Failed to copy link:', error);
+                showError('Failed to copy link');
+            }
+        }
+
+        function showError(message) {
+            console.error(message);
+            alert(message); // Simple error display for now
+        }
+
+        function setupAuthListener() {
+            if (window.authService && window.authService.onAuthStateChange) {
+                window.authService.onAuthStateChange((user) => {
+                    currentUser = user;
+                    if (user) {
+                        document.getElementById('authRequiredOverlay').style.display = 'none';
+                        initializeProfile();
+                    } else {
+                        showAuthRequired();
+                    }
+                });
+            }
+        }
+
+        // Global theme manager
+        window.applyThemeToPage = function(theme) {
+            document.body.className = theme;
+        };
+
+        // Force theme application immediately
+        (function() {
+            const savedTheme = localStorage.getItem('theme') || 'rose-pine';
+            document.body.className = savedTheme;
+        })();
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTheme();
+            setupAuthListener();
+            
+            // Add a small delay to ensure Firebase auth is ready
+            setTimeout(() => {
+                initializeProfile();
+            }, 100);
+            
+            lucide.createIcons();
+        });
+
+        // Listen for theme changes
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'theme') {
+                loadTheme();
+            }
+        });
+        window.addEventListener('message', function(e) {
+            if (e.data && (e.data.type === 'themeChanged' || e.data.type === 'backgroundThemeChanged')) {
+                loadTheme();
+            }
+        });
+        
+        // Listen for custom theme change events
+        window.addEventListener('themeChanged', function(e) {
+            loadTheme();
+        });
+        
+        // Enhanced theme management
+        let lastTheme = localStorage.getItem('theme') || 'rose-pine';
+        
+        // Force theme application on page load
+        setTimeout(() => {
+            loadTheme();
+        }, 100);
+        
+        // Polling mechanism to ensure themes are applied
+        setInterval(() => {
+            const currentTheme = localStorage.getItem('theme') || 'rose-pine';
+            if (currentTheme !== lastTheme) {
+                lastTheme = currentTheme;
+                loadTheme();
+            }
+        }, 500);
+    </script>
+</body>
+</html>

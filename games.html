@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carbon</title>
+    <link rel="stylesheet" href="css/games.css">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <script type="module" src="firebase-config.js"></script>
+    <script type="module" src="auth-ui.js"></script>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <h1 class="logo">
+                <img src="images/IMG_1118-removebg-preview.png" alt="Carbon Logo" class="logo-image">
+                Carbon
+            </h1>
+            <nav class="nav">
+                <div id="authContainer"></div>
+                <button class="settings-btn" onclick="openSettings()">
+                    <i data-lucide="settings"></i>
+                </button>
+            </nav>
+        </div>
+    </header>
+    <main class="main">
+        <section class="hero">
+            <div class="container">
+                <div class="search-section">
+                    <div class="search-container">
+                        <div class="search-box">
+                            <i data-lucide="search"></i>
+                            <input type="text" id="searchInput" placeholder="Search games..." class="search-input" style="text-align: center;">
+                            <button id="clearSearch" class="clear-btn">
+                                <i data-lucide="x"></i>
+                            </button>
+                            <div class="search-results" id="searchResults">
+                                <!-- Search results will appear here -->
+                            </div>
+                        </div>
+                        <button class="random-game-btn" onclick="playRandomGame()">
+                            <i data-lucide="shuffle"></i>
+                            Random Game
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="game-of-day-section">
+            <div class="container">
+                <div class="section-header">
+                    <h3 class="section-title">
+                        <i data-lucide="crown"></i>
+                        Game of the Day
+                    </h3>
+                </div>
+                <div class="game-of-day-carousel-container">
+                    <div class="game-of-day-carousel" id="gameOfDayCarousel">
+                        <div class="game-of-day-carousel-track" id="gameOfDayCarouselTrack">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="games-section">
+            <div class="container">
+                <div class="section-header">
+                    <h3 class="section-title">
+                        <i data-lucide="star"></i>
+                        Featured Games
+                    </h3>
+                    <button class="view-all-btn" onclick="viewAllGames('featured')">
+                        <i data-lucide="arrow-right"></i>
+                        View All
+                    </button>
+                </div>
+                <div class="carousel-container">
+                    <button class="carousel-btn prev" id="prevBtn">
+                        <i data-lucide="chevron-left"></i>
+                    </button>
+                    <div class="carousel" id="carousel">
+                        <div class="carousel-track" id="carouselTrack">
+                        </div>
+                    </div>
+                    <button class="carousel-btn next" id="nextBtn">
+                        <i data-lucide="chevron-right"></i>
+                    </button>
+                </div>
+                <div class="carousel-dots" id="carouselDots">
+                </div>
+            </div>
+        </section>
+        <section class="favorites-section">
+            <div class="container">
+                <div class="section-header">
+                    <h3 class="section-title">
+                        <i data-lucide="heart"></i>
+                        Your Favorites
+                    </h3>
+                    <button class="view-all-btn" onclick="viewAllGames('favorites')">
+                        <i data-lucide="arrow-right"></i>
+                        View All
+                    </button>
+                </div>
+                <div class="carousel-container">
+                    <button class="carousel-btn prev" id="favoritesPrevBtn">
+                        <i data-lucide="chevron-left"></i>
+                    </button>
+                    <div class="carousel" id="favoritesCarousel">
+                        <div class="carousel-track" id="favoritesCarouselTrack">
+                        </div>
+                    </div>
+                    <button class="carousel-btn next" id="favoritesNextBtn">
+                        <i data-lucide="chevron-right"></i>
+                    </button>
+                </div>
+                <div class="carousel-dots" id="favoritesDots">
+                </div>
+            </div>
+        </section>
+        <section class="pinned-section">
+            <div class="container">
+                <div class="section-header">
+                    <h3 class="section-title">
+                        <i data-lucide="pin"></i>
+                        Pinned Games
+                    </h3>
+                    <button class="view-all-btn" onclick="viewAllGames('pinned')">
+                        <i data-lucide="arrow-right"></i>
+                        View All
+                    </button>
+                </div>
+                <div class="carousel-container">
+                    <button class="carousel-btn prev" id="pinnedPrevBtn">
+                        <i data-lucide="chevron-left"></i>
+                    </button>
+                    <div class="carousel" id="pinnedCarousel">
+                        <div class="carousel-track" id="pinnedCarouselTrack">
+                        </div>
+                    </div>
+                    <button class="carousel-btn next" id="pinnedNextBtn">
+                        <i data-lucide="chevron-right"></i>
+                    </button>
+                </div>
+                <div class="carousel-dots" id="pinnedDots">
+                </div>
+            </div>
+        </section>
+
+        <section class="recently-played-section">
+            <div class="container">
+                <div class="section-header">
+                    <h3 class="section-title">
+                        <i data-lucide="clock"></i>
+                        Recently Played
+                    </h3>
+                    <button class="view-all-btn" onclick="viewAllGames('recent')">
+                        <i data-lucide="arrow-right"></i>
+                        View All
+                    </button>
+                </div>
+                <div class="carousel-container">
+                    <button class="carousel-btn prev" id="recentlyPlayedPrevBtn">
+                        <i data-lucide="chevron-left"></i>
+                    </button>
+                    <div class="carousel" id="recentlyPlayedCarousel">
+                        <div class="carousel-track" id="recentlyPlayedCarouselTrack">
+                        </div>
+                    </div>
+                    <button class="carousel-btn next" id="recentlyPlayedNextBtn">
+                        <i data-lucide="chevron-right"></i>
+                    </button>
+                </div>
+                <div class="carousel-dots" id="recentlyPlayedDots">
+                </div>
+            </div>
+        </section>
+    </main>
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Carbon. All rights reserved.</p>
+        </div>
+    </footer>
+    <script type="module">
+        import { authService, userDataService } from './firebase-config.js';
+        import { authUI } from './auth-ui.js';
+        let currentSlide = 0;
+        let currentFavoritesSlide = 0;
+        let currentPinnedSlide = 0;
+        let games = [];
+        let categories = {};
+        let pinnedGames = [];
+        let favoriteGames = [];
+        let recentlyPlayedGames = [];
+        let gameOfDay = null;
+        let filteredGames = [];
+        let currentCategory = 'all';
+        let autoScrollInterval;
+        let favoritesAutoScrollInterval;
+        let pinnedAutoScrollInterval;
+        let recentlyPlayedAutoScrollInterval;
+        let currentRecentlyPlayedSlide = 0;
+        const slidesToShow = 5;
+        const slideWidth = 240;
+        let isSignedIn = false;
+        let currentUser = null;
+        let isViewAllMode = false;
+        function initializeAuth() {
+            authUI.onSignIn(async (user) => {
+                currentUser = user;
+                isSignedIn = true;
+                updateAuthUI();
+                await loadUserData();
+                await userDataService.syncLocalData();
+                renderAllSections();
+            });
+            authUI.onSignOut(() => {
+                currentUser = null;
+                isSignedIn = false;
+                favoriteGames = [];
+                pinnedGames = [];
+                recentlyPlayedGames = [];
+                updateAuthUI();
+                renderAllSections();
+            });
+            const user = authService.getCurrentUser();
+            if (user) {
+                currentUser = user;
+                isSignedIn = true;
+                loadUserData();
+            }
+            updateAuthUI();
+        }
+        function updateAuthUI() {
+            const authContainer = document.getElementById('authContainer');
+            if (isSignedIn && currentUser) {
+                authUI.createUserMenu(authContainer);
+            } else {
+                authUI.createSignInButton(authContainer);
+            }
+        }
+        async function loadUserData() {
+            if (!isSignedIn) return;
+            try {
+                favoriteGames = await userDataService.getFavoriteGames();
+                pinnedGames = await userDataService.getPinnedGames();
+                recentlyPlayedGames = await userDataService.getRecentlyPlayedGames();
+            } catch (error) {
+                console.error('Error loading user data:', error);
+            }
+        }
+        function renderAllSections() {
+            renderGameOfDay();
+            renderCategoryCarousels();
+            renderFavoriteGames();
+            renderPinnedGames();
+            renderRecentlyPlayedGames();
+            renderGames();
+            renderDots();
+            renderFavoritesDots();
+            renderPinnedDots();
+            renderRecentlyPlayedDots();
+            updateCarousel();
+            updateFavoritesCarousel();
+            updatePinnedCarousel();
+            updateRecentlyPlayedCarousel();
+        }
+        function applyTheme(theme) {
+            document.body.className = theme;
+        }
+        function generateRandomGameOfDay() {
+            if (games.length === 0) return null;
+            const today = new Date();
+            const dateString = today.getFullYear() + '-' + 
+                              String(today.getMonth() + 1).padStart(2, '0') + '-' + 
+                              String(today.getDate()).padStart(2, '0');
+            const storedGameOfDay = localStorage.getItem('gameOfDay');
+            const storedDate = localStorage.getItem('gameOfDayDate');
+            if (storedGameOfDay && storedDate === dateString) {
+                return JSON.parse(storedGameOfDay);
+            }
+            let hash = 0;
+            for (let i = 0; i < dateString.length; i++) {
+                const char = dateString.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash;
+            }
+            const gameIndex = Math.abs(hash) % games.length;
+            const selectedGame = games[gameIndex];
+            const gameOfDay = {
+                ...selectedGame,
+                isGameOfDay: true,
+                discount: Math.floor(Math.random() * 50) + 10
+            };
+            localStorage.setItem('gameOfDay', JSON.stringify(gameOfDay));
+            localStorage.setItem('gameOfDayDate', dateString);
+            return gameOfDay;
+        }
+        function getRandomGame() {
+            if (games.length === 0) return null;
+            const randomIndex = Math.floor(Math.random() * games.length);
+            return games[randomIndex];
+        }
+        function playRandomGame() {
+            const randomGame = getRandomGame();
+            if (randomGame && randomGame.id) {
+                showGamePreview(randomGame.id);
+            }
+        }
+        // Background Theme Functions
+        function applyBackgroundThemeToBody(themeData) {
+            // Remove existing background classes
+            document.body.classList.remove('background-image', 'background-pattern', 'background-gradient', 'custom-gradient');
+            
+            // Clear existing background styles
+            document.body.style.background = '';
+            document.body.style.backgroundImage = '';
+            document.documentElement.style.removeProperty('--background-image');
+            document.documentElement.style.removeProperty('--background-gradient');
+            document.documentElement.style.removeProperty('--background-pattern');
+            
+            switch (themeData.type) {
+                case 'gradient':
+                    if (themeData.gradient) {
+                        if (typeof themeData.gradient === 'string' && themeData.gradient.startsWith('linear-gradient')) {
+                            document.body.style.background = themeData.gradient;
+                        } else {
+                            document.body.classList.add('background-gradient');
+                            document.documentElement.style.setProperty('--background-gradient', getGradientValue(themeData.gradient));
+                        }
+                    }
+                    break;
+                    
+                case 'image':
+                    if (themeData.image) {
+                        document.body.classList.add('background-image');
+                        document.documentElement.style.setProperty('--background-image', `url(${themeData.image.url})`);
+                        document.documentElement.style.setProperty('--background-position', themeData.image.position);
+                        document.documentElement.style.setProperty('--background-size', themeData.image.size);
+                    }
+                    break;
+                    
+                case 'pattern':
+                    if (themeData.pattern) {
+                        document.body.classList.add('background-pattern');
+                        document.documentElement.style.setProperty('--background-pattern', getPatternValue(themeData.pattern));
+                    }
+                    break;
+            }
+        }
+
+        function getGradientValue(gradientType) {
+            const gradients = {
+                'rose-pine': 'linear-gradient(135deg, #191724 0%, #26233a 100%)',
+                'ocean': 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
+                'sunset': 'linear-gradient(135deg, #1c0b0b 0%, #2d1b1b 100%)',
+                'forest': 'linear-gradient(135deg, #0f1419 0%, #1a2332 100%)',
+                'neon': 'linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%)'
+            };
+            return gradients[gradientType] || gradients['rose-pine'];
+        }
+
+        function getPatternValue(patternType) {
+            const patterns = {
+                'dots': 'radial-gradient(circle, rgba(235, 111, 146, 0.3) 1px, transparent 1px)',
+                'grid': 'linear-gradient(rgba(235, 111, 146, 0.2) 1px, transparent 1px), linear-gradient(90deg, rgba(235, 111, 146, 0.2) 1px, transparent 1px)',
+                'waves': 'linear-gradient(45deg, rgba(235, 111, 146, 0.1) 25%, transparent 25%), linear-gradient(-45deg, rgba(235, 111, 146, 0.1) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, rgba(235, 111, 146, 0.1) 75%), linear-gradient(-45deg, transparent 75%, rgba(235, 111, 146, 0.1) 75%)',
+                'hexagon': 'linear-gradient(30deg, rgba(235, 111, 146, 0.1) 12%, transparent 12.5%, transparent 87%, rgba(235, 111, 146, 0.1) 87.5%, rgba(235, 111, 146, 0.1)), linear-gradient(150deg, rgba(235, 111, 146, 0.1) 12%, transparent 12.5%, transparent 87%, rgba(235, 111, 146, 0.1) 87.5%, rgba(235, 111, 146, 0.1)), linear-gradient(30deg, rgba(235, 111, 146, 0.1) 12%, transparent 12.5%, transparent 87%, rgba(235, 111, 146, 0.1) 87.5%, rgba(235, 111, 146, 0.1)), linear-gradient(150deg, rgba(235, 111, 146, 0.1) 12%, transparent 12.5%, transparent 87%, rgba(235, 111, 146, 0.1) 87.5%, rgba(235, 111, 146, 0.1))'
+            };
+            return patterns[patternType] || patterns['dots'];
+        }
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'rose-pine';
+            applyTheme(savedTheme);
+            if (savedTheme === 'custom') {
+                const customGradient = JSON.parse(localStorage.getItem('customGradient')) || {
+                    start: '#eb6f92',
+                    end: '#9ccfd8',
+                    direction: '135deg'
+                };
+                const gradient = `linear-gradient(${customGradient.direction}, ${customGradient.start} 0%, ${customGradient.end} 100%)`;
+                document.documentElement.style.setProperty('--custom-gradient', gradient);
+                document.body.classList.add('custom-gradient');
+            }
+            
+            // Load background theme
+            const savedBackgroundTheme = localStorage.getItem('backgroundTheme');
+            if (savedBackgroundTheme) {
+                try {
+                    const themeData = JSON.parse(savedBackgroundTheme);
+                    applyBackgroundThemeToBody(themeData);
+                } catch (e) {
+                    console.error('Error loading background theme:', e);
+                }
+            }
+        }
+        function setupPanicKey() {
+            const panicKeyCombo = JSON.parse(localStorage.getItem('panicKeyCombo')) || {ctrl: true, shift: true, key: 'P'};
+            const panicDestination = localStorage.getItem('panicDestination') || 'about:blank';
+            document.addEventListener('keydown', (e) => {
+                if (e.ctrlKey === panicKeyCombo.ctrl &&
+                    e.shiftKey === panicKeyCombo.shift &&
+                    e.altKey === panicKeyCombo.alt &&
+                    e.key.toLowerCase() === panicKeyCombo.key.toLowerCase()) {
+                    e.preventDefault();
+                    const destination = panicDestination === 'custom' ? 
+                        localStorage.getItem('customUrl') : panicDestination;
+                    if (destination) {
+                        window.location.href = destination;
+                    }
+                }
+            });
+        }
+        function loadSettings() {
+            const savedSpeed = localStorage.getItem('scrollSpeed') || '4000';
+            const savedRectangular = localStorage.getItem('rectangularCards') !== 'false';
+            if (autoScrollInterval) {
+                clearInterval(autoScrollInterval);
+            }
+            autoScrollInterval = setInterval(() => {
+                nextSlide();
+            }, parseInt(savedSpeed));
+        }
+        window.addEventListener('message', (event) => {
+            if (event.data.type === 'updateScrollSpeed') {
+                if (autoScrollInterval) {
+                    clearInterval(autoScrollInterval);
+                }
+                autoScrollInterval = setInterval(() => {
+                    nextSlide();
+                }, event.data.speed);
+            } else if (event.data.type === 'toggleRectangularCards') {
+            }
+        });
+        async function loadGames() {
+            try {
+                const response = await fetch('games.json');
+                const data = await response.json();
+                categories = data.categories;
+                games = [];
+                Object.values(categories).forEach(category => {
+                    games.push(...category.games);
+                });
+                gameOfDay = generateRandomGameOfDay();
+                initializeAuth();
+                if (isSignedIn) {
+                    await loadUserData();
+                } else {
+                    recentlyPlayedGames = await userDataService.getRecentlyPlayedGames();
+                }
+                filteredGames = [...games];
+                renderGameOfDay();
+                renderCategoryCarousels();
+                renderFavoriteGames();
+                renderPinnedGames();
+                renderRecentlyPlayedGames();
+                renderGames();
+                renderDots();
+                renderFavoritesDots();
+                renderPinnedDots();
+                renderRecentlyPlayedDots();
+                updateCarousel();
+                updateFavoritesCarousel();
+                updatePinnedCarousel();
+                updateRecentlyPlayedCarousel();
+                loadSettings();
+                setupSearch();
+                startFavoritesAutoScroll();
+                startPinnedAutoScroll();
+                startRecentlyPlayedAutoScroll();
+                setupEventListeners();
+                lucide.createIcons();
+            } catch (error) {
+                console.error('Error loading games:', error);
+            }
+        }
+
+        function setupEventListeners() {
+            document.getElementById('nextBtn').addEventListener('click', () => {
+                nextSlide();
+                stopAutoScroll();
+                setTimeout(startAutoScroll, 3000);
+            });
+            
+            document.getElementById('prevBtn').addEventListener('click', () => {
+                prevSlide();
+                stopAutoScroll();
+                setTimeout(startAutoScroll, 3000);
+            });
+
+            document.getElementById('favoritesNextBtn').addEventListener('click', () => {
+                nextFavoritesSlide();
+                if (favoritesAutoScrollInterval) {
+                    clearInterval(favoritesAutoScrollInterval);
+                    setTimeout(startFavoritesAutoScroll, 3000);
+                }
+            });
+            
+            document.getElementById('favoritesPrevBtn').addEventListener('click', () => {
+                prevFavoritesSlide();
+                if (favoritesAutoScrollInterval) {
+                    clearInterval(favoritesAutoScrollInterval);
+                    setTimeout(startFavoritesAutoScroll, 3000);
+                }
+            });
+
+            document.getElementById('pinnedNextBtn').addEventListener('click', () => {
+                nextPinnedSlide();
+                if (pinnedAutoScrollInterval) {
+                    clearInterval(pinnedAutoScrollInterval);
+                    setTimeout(startPinnedAutoScroll, 3000);
+                }
+            });
+            
+            document.getElementById('pinnedPrevBtn').addEventListener('click', () => {
+                prevPinnedSlide();
+                if (pinnedAutoScrollInterval) {
+                    clearInterval(pinnedAutoScrollInterval);
+                    setTimeout(startPinnedAutoScroll, 3000);
+                }
+            });
+            
+            document.getElementById('recentlyPlayedNextBtn').addEventListener('click', () => {
+                nextRecentlyPlayedSlide();
+                if (recentlyPlayedAutoScrollInterval) {
+                    clearInterval(recentlyPlayedAutoScrollInterval);
+                    setTimeout(startRecentlyPlayedAutoScroll, 3000);
+                }
+            });
+            
+            document.getElementById('recentlyPlayedPrevBtn').addEventListener('click', () => {
+                prevRecentlyPlayedSlide();
+                if (recentlyPlayedAutoScrollInterval) {
+                    clearInterval(recentlyPlayedAutoScrollInterval);
+                    setTimeout(startRecentlyPlayedAutoScroll, 3000);
+                }
+            });
+        }
+        function renderGameOfDay() {
+            if (!gameOfDay) return;
+            const gameOfDayContainer = document.getElementById('gameOfDayCarouselTrack');
+            const isFavorite = favoriteGames.some(fav => fav.id === gameOfDay.id);
+            const isPinned = pinnedGames.some(pin => pin.id === gameOfDay.id);
+            gameOfDayContainer.innerHTML = `
+                <div class="game-of-day-card">
+                    <div class="game-image">
+                        <img src="${gameOfDay.image}" alt="${gameOfDay.title}" loading="lazy">
+                        <div class="game-overlay">
+                            <div class="game-carbon-overlay">${gameOfDay.title}</div>
+                            <button class="play-btn" onclick="window.open('${gameOfDay.url}', '_blank')">
+                                <i data-lucide="play"></i>
+                            </button>
+                        </div>
+                        ${isSignedIn ? `
+                        <button class="favorite-btn ${isFavorite ? 'active' : ''}" onclick="toggleFavorite(${gameOfDay.id})">
+                            <i data-lucide="heart"></i>
+                        </button>
+                        <button class="pin-btn ${isPinned ? 'active' : ''}" onclick="togglePin(${gameOfDay.id})">
+                            <i data-lucide="pin"></i>
+                        </button>
+                        <button class="bookmark-btn" onclick="bookmarkGame(${gameOfDay.id})" title="Add to bookmarks">
+                            <i data-lucide="bookmark"></i>
+                        </button>` : `
+                        <button class="auth-required-btn" onclick="authUI.showModal(false)" title="Sign in to favorite games">
+                            <i data-lucide="heart"></i>
+                        </button>
+                        <button class="auth-required-btn" onclick="authUI.showModal(false)" title="Sign in to pin games">
+                            <i data-lucide="pin"></i>
+                        </button>
+                        <button class="bookmark-btn" onclick="bookmarkGame(${gameOfDay.id})" title="Add to bookmarks">
+                            <i data-lucide="bookmark"></i>
+                        </button>`}
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+        function renderFavoriteGames() {
+            const favoritesContainer = document.getElementById('favoritesCarouselTrack');
+            favoritesContainer.innerHTML = '';
+            if (!isSignedIn) {
+                authUI.createAuthRequiredMessage(favoritesContainer, 'favorite games');
+                return;
+            }
+            if (favoriteGames.length === 0) {
+                favoritesContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i data-lucide="heart" class="empty-icon"></i>
+                        <p>No favorite games yet</p>
+                        <p class="empty-subtitle">Click the heart icon on any game to add it to your favorites</p>
+                    </div>
+                `;
+            } else {
+                favoriteGames.forEach(game => {
+                    const gameCard = document.createElement('div');
+                    gameCard.className = 'game-card';
+                    gameCard.innerHTML = `
+                        <div class="game-image">
+                            <img src="${game.image}" alt="${game.title}" loading="lazy">
+                            <div class="game-overlay">
+                                <div class="game-carbon-overlay">${game.title}</div>
+                                <button class="play-btn" onclick="handleGameClick(${game.id})">
+                                    <i data-lucide="play"></i>
+                                </button>
+                            </div>
+                            <button class="favorite-btn active" onclick="toggleFavorite(${game.id})">
+                                <i data-lucide="heart"></i>
+                            </button>
+                        </div>
+                    `;
+                    favoritesContainer.appendChild(gameCard);
+                });
+            }
+            lucide.createIcons();
+        }
+        function renderPinnedGames() {
+            const pinnedContainer = document.getElementById('pinnedCarouselTrack');
+            pinnedContainer.innerHTML = '';
+            if (!isSignedIn) {
+                authUI.createAuthRequiredMessage(pinnedContainer, 'pinned games');
+                return;
+            }
+            if (pinnedGames.length === 0) {
+                pinnedContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i data-lucide="pin" class="empty-icon"></i>
+                        <p>No pinned games yet</p>
+                        <p class="empty-subtitle">Click the pin icon on any game to pin it to the top</p>
+                    </div>
+                `;
+            } else {
+                pinnedGames.forEach(game => {
+                    const gameCard = document.createElement('div');
+                    gameCard.className = 'game-card';
+                    gameCard.innerHTML = `
+                        <div class="game-image">
+                            <img src="${game.image}" alt="${game.title}" loading="lazy">
+                            <div class="game-overlay">
+                                <div class="game-carbon-overlay">${game.title}</div>
+                                <button class="play-btn" onclick="handleGameClick(${game.id})">
+                                    <i data-lucide="play"></i>
+                                </button>
+                            </div>
+                            <button class="pin-btn active" onclick="togglePin(${game.id})">
+                                <i data-lucide="pin"></i>
+                            </button>
+                        </div>
+                    `;
+                    pinnedContainer.appendChild(gameCard);
+                });
+            }
+            lucide.createIcons();
+        }
+        
+        async function renderRecentlyPlayedGames() {
+            const recentContainer = document.getElementById('recentlyPlayedCarouselTrack');
+            recentContainer.innerHTML = '';
+            
+            if (!isSignedIn) {
+                recentlyPlayedGames = await userDataService.getRecentlyPlayedGames();
+            }
+            
+            if (recentlyPlayedGames.length === 0) {
+                recentContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i data-lucide="clock" class="empty-icon"></i>
+                        <p>No recently played games</p>
+                        <p class="empty-subtitle">Games you play will appear here</p>
+                    </div>
+                `;
+            } else {
+                recentlyPlayedGames.forEach(game => {
+                    const gameCard = document.createElement('div');
+                    gameCard.className = 'game-card';
+                    const isFavorite = favoriteGames.some(fav => fav.id === game.id);
+                    const isPinned = pinnedGames.some(pin => pin.id === game.id);
+                    const playedDate = new Date(game.playedAt);
+                    const timeAgo = getTimeAgo(playedDate);
+                    
+                    gameCard.innerHTML = `
+                        <div class="game-image">
+                            <img src="${game.image}" alt="${game.title}" loading="lazy">
+                            <div class="game-overlay">
+                                <div class="game-carbon-overlay">${game.title}</div>
+                                <button class="play-btn" onclick="handleGameClick(${game.id})">
+                                    <i data-lucide="play"></i>
+                                </button>
+                            </div>
+                            ${isSignedIn ? `
+                            <button class="favorite-btn ${isFavorite ? 'active' : ''}" onclick="toggleFavorite(${game.id})">
+                                <i data-lucide="heart"></i>
+                            </button>
+                            <button class="pin-btn ${isPinned ? 'active' : ''}" onclick="togglePin(${game.id})">
+                                <i data-lucide="pin"></i>
+                            </button>
+                            <button class="bookmark-btn" onclick="bookmarkGame(${game.id})" title="Add to bookmarks">
+                                <i data-lucide="bookmark"></i>
+                            </button>` : `
+                            <button class="auth-required-btn" onclick="authUI.showModal(false)" title="Sign in to favorite games">
+                                <i data-lucide="heart"></i>
+                            </button>
+                            <button class="auth-required-btn" onclick="authUI.showModal(false)" title="Sign in to pin games">
+                                <i data-lucide="pin"></i>
+                            </button>
+                            <button class="bookmark-btn" onclick="bookmarkGame(${game.id})" title="Add to bookmarks">
+                                <i data-lucide="bookmark"></i>
+                            </button>`}
+                            <div class="play-info">
+                                <span class="play-time">${timeAgo}</span>
+                                ${game.playCount > 1 ? `<span class="play-count">${game.playCount} plays</span>` : ''}
+                            </div>
+                        </div>
+                    `;
+                    recentContainer.appendChild(gameCard);
+                });
+            }
+            lucide.createIcons();
+        }
+        
+        function getTimeAgo(date) {
+            const now = new Date();
+            const diffInMinutes = Math.floor((now - date) / (1000 * 60));
+            
+            if (diffInMinutes < 1) return 'Just now';
+            if (diffInMinutes < 60) return `${diffInMinutes}m ago`;
+            
+            const diffInHours = Math.floor(diffInMinutes / 60);
+            if (diffInHours < 24) return `${diffInHours}h ago`;
+            
+            const diffInDays = Math.floor(diffInHours / 24);
+            if (diffInDays < 7) return `${diffInDays}d ago`;
+            
+            const diffInWeeks = Math.floor(diffInDays / 7);
+            if (diffInWeeks < 4) return `${diffInWeeks}w ago`;
+            
+            const diffInMonths = Math.floor(diffInDays / 30);
+            return `${diffInMonths}mo ago`;
+        }
+        
+        function renderCategoryCarousels() {
+            Object.entries(categories).forEach(([categoryKey, category]) => {
+                const sectionId = `${categoryKey}-section`;
+                const carouselId = `${categoryKey}Carousel`;
+                const trackId = `${categoryKey}CarouselTrack`;
+                let section = document.getElementById(sectionId);
+                if (!section) {
+                    section = document.createElement('section');
+                    section.className = 'category-section';
+                    section.id = sectionId;
+                    const container = document.createElement('div');
+                    container.className = 'container';
+                    const sectionHeader = document.createElement('div');
+                    sectionHeader.className = 'section-header';
+                    sectionHeader.innerHTML = `
+                        <h3 class="section-title">
+                            <i data-lucide="${getCategoryIcon(categoryKey)}"></i>
+                            ${category.name}
+                        </h3>
+                        <button class="view-all-btn" onclick="viewAllGames('${categoryKey}')">
+                            <i data-lucide="arrow-right"></i>
+                            View All
+                        </button>
+                    `;
+                    const carouselContainer = document.createElement('div');
+                    carouselContainer.className = 'carousel-container';
+                    carouselContainer.innerHTML = `
+                        <button class="carousel-btn prev" id="${categoryKey}PrevBtn">
+                            <i data-lucide="chevron-left"></i>
+                        </button>
+                        <div class="carousel" id="${carouselId}">
+                            <div class="carousel-track" id="${trackId}">
+                            </div>
+                        </div>
+                        <button class="carousel-btn next" id="${categoryKey}NextBtn">
+                            <i data-lucide="chevron-right"></i>
+                        </button>
+                    `;
+                    const dotsContainer = document.createElement('div');
+                    dotsContainer.className = 'dots';
+                    dotsContainer.id = `${categoryKey}Dots`;
+                    container.appendChild(sectionHeader);
+                    container.appendChild(carouselContainer);
+                    container.appendChild(dotsContainer);
+                    section.appendChild(container);
+                    const gameOfDaySection = document.querySelector('.game-of-day-section');
+                    gameOfDaySection.insertAdjacentElement('afterend', section);
+                }
+                const carouselTrack = document.getElementById(trackId);
+                carouselTrack.innerHTML = '';
+                category.games.slice(0, 10).forEach((game) => {
+                    const gameCard = document.createElement('div');
+                    gameCard.className = 'game-card';
+                    const isFavorite = favoriteGames.some(fav => fav.id === game.id);
+                    const isPinned = pinnedGames.some(pin => pin.id === game.id);
+                    gameCard.innerHTML = `
+                        <div class="game-image">
+                            <img src="${game.image}" alt="${game.title}" loading="lazy">
+                            <div class="game-overlay">
+                                <div class="game-carbon-overlay">${game.title}</div>
+                                <button class="play-btn" onclick="handleGameClick(${game.id})">
+                                    <i data-lucide="play"></i>
+                                </button>
+                            </div>
+                            ${isSignedIn ? `
+                            <button class="favorite-btn ${isFavorite ? 'active' : ''}" onclick="toggleFavorite(${game.id})">
+                                <i data-lucide="heart"></i>
+                            </button>
+                            <button class="pin-btn ${isPinned ? 'active' : ''}" onclick="togglePin(${game.id})">
+                                <i data-lucide="pin"></i>
+                            </button>
+                            <button class="bookmark-btn" onclick="bookmarkGame(${game.id})" title="Add to bookmarks">
+                                <i data-lucide="bookmark"></i>
+                            </button>` : `
+                            <button class="auth-required-btn" onclick="authUI.showModal(false)" title="Sign in to favorite games">
+                                <i data-lucide="heart"></i>
+                            </button>
+                            <button class="auth-required-btn" onclick="authUI.showModal(false)" title="Sign in to pin games">
+                                <i data-lucide="pin"></i>
+                            </button>
+                            <button class="bookmark-btn" onclick="bookmarkGame(${game.id})" title="Add to bookmarks">
+                                <i data-lucide="bookmark"></i>
+                            </button>`}
+                        </div>
+                    `;
+                    carouselTrack.appendChild(gameCard);
+                });
+                setupCategoryCarousel(categoryKey);
+            });
+            lucide.createIcons();
+        }
+        function setupCategoryCarousel(categoryKey) {
+            const prevBtn = document.getElementById(`${categoryKey}PrevBtn`);
+            const nextBtn = document.getElementById(`${categoryKey}NextBtn`);
+            if (prevBtn && nextBtn) {
+                const carouselEl = document.getElementById(`${categoryKey}Carousel`);
+                const trackEl = document.getElementById(`${categoryKey}CarouselTrack`);
+                const getScrollAmount = () => {
+                    const item = trackEl.querySelector('.game-card');
+                    if (item) {
+                        const style = window.getComputedStyle(item);
+                        const marginRight = parseFloat(style.marginRight || '16');
+                        return item.offsetWidth + marginRight;
+                    }
+                    return carouselEl.offsetWidth * 0.8;
+                };
+                prevBtn.addEventListener('click', () => {
+                    carouselEl.scrollBy({ left: -getScrollAmount(), behavior: 'smooth' });
+                });
+                nextBtn.addEventListener('click', () => {
+                    carouselEl.scrollBy({ left: getScrollAmount(), behavior: 'smooth' });
+                });
+            }
+        }
+        function renderGames() {
+            const carouselTrack = document.getElementById('carouselTrack');
+            carouselTrack.innerHTML = '';
+            filteredGames.forEach((game, index) => {
+                const gameCard = document.createElement('div');
+                gameCard.className = 'game-card';
+                const isFavorite = favoriteGames.some(fav => fav.id === game.id);
+                const isPinned = pinnedGames.some(pin => pin.id === game.id);
+                gameCard.innerHTML = `
+                    <div class="game-image">
+                        <img src="${game.image}" alt="${game.title}" loading="lazy">
+                        <div class="game-overlay">
+                            <div class="game-carbon-overlay">${game.title}</div>
+                            <button class="play-btn" onclick="handleGameClick(${game.id})">
+                                <i data-lucide="play"></i>
+                            </button>
+                        </div>
+                        ${isSignedIn ? `
+                        <button class="favorite-btn ${isFavorite ? 'active' : ''}" onclick="toggleFavorite(${game.id})">
+                            <i data-lucide="heart"></i>
+                        </button>
+                        <button class="pin-btn ${isPinned ? 'active' : ''}" onclick="togglePin(${game.id})">
+                            <i data-lucide="pin"></i>
+                        </button>` : `
+                        <button class="auth-required-btn" onclick="authUI.showModal(false)" title="Sign in to favorite games">
+                            <i data-lucide="heart"></i>
+                        </button>
+                        <button class="auth-required-btn" onclick="authUI.showModal(false)" title="Sign in to pin games">
+                            <i data-lucide="pin"></i>
+                        </button>`}
+                    </div>
+                `;
+                carouselTrack.appendChild(gameCard);
+            });
+            lucide.createIcons();
+        }
+        function generateStars(rating) {
+            const fullStars = Math.floor(rating);
+            const hasHalfStar = rating % 1 !== 0;
+            let stars = '';
+            for (let i = 0; i < fullStars; i++) {
+                stars += '<i data-lucide="star" class="star filled"></i>';
+            }
+            if (hasHalfStar) {
+                stars += '<i data-lucide="star-half" class="star half"></i>';
+            }
+            const emptyStars = 5 - Math.ceil(rating);
+            for (let i = 0; i < emptyStars; i++) {
+                stars += '<i data-lucide="star" class="star empty"></i>';
+            }
+            return stars;
+        }
+        function renderDots() {
+            const dotsContainer = document.getElementById('carouselDots');
+            const totalSlides = Math.ceil(filteredGames.length / slidesToShow);
+            dotsContainer.innerHTML = '';
+            const maxDots = Math.min(totalSlides, 10);
+            for (let i = 0; i < maxDots; i++) {
+                const dot = document.createElement('button');
+                dot.className = `dot ${i === 0 ? 'active' : ''}`;
+                dot.addEventListener('click', () => goToSlide(i));
+                dotsContainer.appendChild(dot);
+            }
+        }
+        function updateCarousel() {
+            const carouselTrack = document.getElementById('carouselTrack');
+            const translateX = -currentSlide * slideWidth * slidesToShow;
+            carouselTrack.style.transform = `translateX(${translateX}px)`;
+            const dots = document.querySelectorAll('.dot');
+            dots.forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentSlide);
+            });
+        }
+        function goToSlide(slideIndex) {
+            const totalSlides = Math.ceil(filteredGames.length / slidesToShow);
+            currentSlide = Math.max(0, Math.min(slideIndex, totalSlides - 1));
+            updateCarousel();
+        }
+        function nextSlide() {
+            const totalSlides = Math.ceil(filteredGames.length / slidesToShow);
+            if (totalSlides === 0) return;
+            currentSlide = (currentSlide + 1) % totalSlides;
+            updateCarousel();
+        }
+        function prevSlide() {
+            const totalSlides = Math.ceil(filteredGames.length / slidesToShow);
+            if (totalSlides === 0) return;
+            currentSlide = currentSlide === 0 ? totalSlides - 1 : currentSlide - 1;
+            updateCarousel();
+        }
+        function startAutoScroll() {
+            if (autoScrollInterval) {
+                clearInterval(autoScrollInterval);
+            }
+            autoScrollInterval = setInterval(() => {
+                nextSlide();
+            }, 4000);
+        }
+        function startFavoritesAutoScroll() {
+            if (favoritesAutoScrollInterval) {
+                clearInterval(favoritesAutoScrollInterval);
+            }
+            favoritesAutoScrollInterval = setInterval(() => {
+                nextFavoritesSlide();
+            }, 5000);
+        }
+        function startPinnedAutoScroll() {
+            if (pinnedAutoScrollInterval) {
+                clearInterval(pinnedAutoScrollInterval);
+            }
+            pinnedAutoScrollInterval = setInterval(() => {
+                nextPinnedSlide();
+            }, 5000);
+        }
+        function nextPinnedSlide() {
+            const totalSlides = Math.ceil(pinnedGames.length / slidesToShow);
+            if (totalSlides === 0) return;
+            currentPinnedSlide = (currentPinnedSlide + 1) % totalSlides;
+            updatePinnedCarousel();
+        }
+        function prevPinnedSlide() {
+            const totalSlides = Math.ceil(pinnedGames.length / slidesToShow);
+            if (totalSlides === 0) return;
+            currentPinnedSlide = currentPinnedSlide === 0 ? totalSlides - 1 : currentPinnedSlide - 1;
+            updatePinnedCarousel();
+        }
+        function updatePinnedCarousel() {
+            const carouselTrack = document.getElementById('pinnedCarouselTrack');
+            const translateX = -currentPinnedSlide * slideWidth * slidesToShow;
+            carouselTrack.style.transform = `translateX(${translateX}px)`;
+            const dotsContainer = document.getElementById('pinnedDots');
+            const dots = dotsContainer.querySelectorAll('.dot');
+            dots.forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentPinnedSlide);
+            });
+        }
+        function renderPinnedDots() {
+            const dotsContainer = document.getElementById('pinnedDots');
+            const totalSlides = Math.ceil(pinnedGames.length / slidesToShow);
+            dotsContainer.innerHTML = '';
+            for (let i = 0; i < totalSlides; i++) {
+                const dot = document.createElement('button');
+                dot.className = `dot ${i === 0 ? 'active' : ''}`;
+                dot.addEventListener('click', () => goToPinnedSlide(i));
+                dotsContainer.appendChild(dot);
+            }
+        }
+        function goToPinnedSlide(slideIndex) {
+            const totalSlides = Math.ceil(pinnedGames.length / slidesToShow);
+            currentPinnedSlide = Math.max(0, Math.min(slideIndex, totalSlides - 1));
+            updatePinnedCarousel();
+        }
+        
+        function nextRecentlyPlayedSlide() {
+            const totalSlides = Math.ceil(recentlyPlayedGames.length / slidesToShow);
+            if (totalSlides === 0) return;
+            currentRecentlyPlayedSlide = (currentRecentlyPlayedSlide + 1) % totalSlides;
+            updateRecentlyPlayedCarousel();
+        }
+        function prevRecentlyPlayedSlide() {
+            const totalSlides = Math.ceil(recentlyPlayedGames.length / slidesToShow);
+            if (totalSlides === 0) return;
+            currentRecentlyPlayedSlide = currentRecentlyPlayedSlide === 0 ? totalSlides - 1 : currentRecentlyPlayedSlide - 1;
+            updateRecentlyPlayedCarousel();
+        }
+        function updateRecentlyPlayedCarousel() {
+            const carouselTrack = document.getElementById('recentlyPlayedCarouselTrack');
+            const translateX = -currentRecentlyPlayedSlide * slideWidth * slidesToShow;
+            carouselTrack.style.transform = `translateX(${translateX}px)`;
+            const dotsContainer = document.getElementById('recentlyPlayedDots');
+            const dots = dotsContainer.querySelectorAll('.dot');
+            dots.forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentRecentlyPlayedSlide);
+            });
+        }
+        function renderRecentlyPlayedDots() {
+            const dotsContainer = document.getElementById('recentlyPlayedDots');
+            const totalSlides = Math.ceil(recentlyPlayedGames.length / slidesToShow);
+            dotsContainer.innerHTML = '';
+            for (let i = 0; i < totalSlides; i++) {
+                const dot = document.createElement('button');
+                dot.className = `dot ${i === 0 ? 'active' : ''}`;
+                dot.addEventListener('click', () => goToRecentlyPlayedSlide(i));
+                dotsContainer.appendChild(dot);
+            }
+        }
+        function goToRecentlyPlayedSlide(slideIndex) {
+            const totalSlides = Math.ceil(recentlyPlayedGames.length / slidesToShow);
+            currentRecentlyPlayedSlide = Math.max(0, Math.min(slideIndex, totalSlides - 1));
+            updateRecentlyPlayedCarousel();
+        }
+        function startRecentlyPlayedAutoScroll() {
+            if (recentlyPlayedAutoScrollInterval) {
+                clearInterval(recentlyPlayedAutoScrollInterval);
+            }
+            recentlyPlayedAutoScrollInterval = setInterval(() => {
+                nextRecentlyPlayedSlide();
+            }, 5000);
+        }
+        function nextFavoritesSlide() {
+            const totalSlides = Math.ceil(favoriteGames.length / slidesToShow);
+            if (totalSlides === 0) return;
+            currentFavoritesSlide = (currentFavoritesSlide + 1) % totalSlides;
+            updateFavoritesCarousel();
+        }
+        function prevFavoritesSlide() {
+            const totalSlides = Math.ceil(favoriteGames.length / slidesToShow);
+            if (totalSlides === 0) return;
+            currentFavoritesSlide = currentFavoritesSlide === 0 ? totalSlides - 1 : currentFavoritesSlide - 1;
+            updateFavoritesCarousel();
+        }
+        function updateFavoritesCarousel() {
+            const carouselTrack = document.getElementById('favoritesCarouselTrack');
+            const translateX = -currentFavoritesSlide * slideWidth * slidesToShow;
+            carouselTrack.style.transform = `translateX(${translateX}px)`;
+            const dotsContainer = document.getElementById('favoritesDots');
+            const dots = dotsContainer.querySelectorAll('.dot');
+            dots.forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentFavoritesSlide);
+            });
+        }
+        function renderFavoritesDots() {
+            const dotsContainer = document.getElementById('favoritesDots');
+            const totalSlides = Math.ceil(favoriteGames.length / slidesToShow);
+            dotsContainer.innerHTML = '';
+            for (let i = 0; i < totalSlides; i++) {
+                const dot = document.createElement('button');
+                dot.className = `dot ${i === 0 ? 'active' : ''}`;
+                dot.addEventListener('click', () => goToFavoritesSlide(i));
+                dotsContainer.appendChild(dot);
+            }
+        }
+        function goToFavoritesSlide(slideIndex) {
+            const totalSlides = Math.ceil(favoriteGames.length / slidesToShow);
+            currentFavoritesSlide = Math.max(0, Math.min(slideIndex, totalSlides - 1));
+            updateFavoritesCarousel();
+        }
+        function stopAutoScroll() {
+            if (autoScrollInterval) {
+                clearInterval(autoScrollInterval);
+                autoScrollInterval = null;
+            }
+        }
+        function setupSearch() {
+            const searchInput = document.getElementById('searchInput');
+            const clearBtn = document.getElementById('clearSearch');
+            const searchResults = document.getElementById('searchResults');
+            
+            function filterGames() {
+                const query = searchInput.value.toLowerCase();
+                filteredGames = games.filter(game => {
+                    return game.title.toLowerCase().includes(query) ||
+                        game.category.toLowerCase().includes(query) ||
+                        game.tags.some(tag => tag.toLowerCase().includes(query));
+                });
+                currentSlide = 0;
+                renderGames();
+                renderDots();
+                updateCarousel();
+                clearBtn.style.display = query ? 'block' : 'none';
+                
+                // Show/hide search results dropdown
+                if (query.length > 0) {
+                    showSearchResults(query);
+                } else {
+                    hideSearchResults();
+                }
+            }
+            
+            function showSearchResults(query) {
+                const matchingGames = games.filter(game => {
+                    return game.title.toLowerCase().includes(query) ||
+                        game.category.toLowerCase().includes(query) ||
+                        game.tags.some(tag => tag.toLowerCase().includes(query));
+                }).slice(0, 6); // Limit to 6 results
+                
+                if (matchingGames.length > 0) {
+                    searchResults.innerHTML = matchingGames.map(game => `
+                        <div class="search-result-item" onclick="selectSearchResult(${game.id})">
+                            <img src="${game.image}" alt="${game.title}" class="search-result-image">
+                            <div class="search-result-info">
+                                <div class="search-result-title">${game.title}</div>
+                                <div class="search-result-category">${game.category}</div>
+                            </div>
+                        </div>
+                    `).join('');
+                    searchResults.style.display = 'block';
+                } else {
+                    searchResults.innerHTML = `
+                        <div class="search-result-item no-results">
+                            <div class="search-result-info">
+                                <div class="search-result-title">No games found</div>
+                                <div class="search-result-category">Try a different search term</div>
+                            </div>
+                        </div>
+                    `;
+                    searchResults.style.display = 'block';
+                }
+            }
+            
+            function hideSearchResults() {
+                searchResults.style.display = 'none';
+            }
+            
+            function selectSearchResult(gameId) {
+                const game = games.find(g => g.id == gameId);
+                if (game) {
+                    handleGameClick(gameId);
+                    searchInput.value = '';
+                    hideSearchResults();
+                    clearBtn.style.display = 'none';
+                }
+            }
+            
+            searchInput.addEventListener('input', filterGames);
+            searchInput.addEventListener('focus', () => {
+                if (searchInput.value.length > 0) {
+                    showSearchResults(searchInput.value);
+                }
+            });
+            
+            // Hide search results when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.search-box')) {
+                    hideSearchResults();
+                }
+            });
+            
+            clearBtn.addEventListener('click', () => {
+                searchInput.value = '';
+                filteredGames = [...games];
+                currentSlide = 0;
+                renderGames();
+                renderDots();
+                updateCarousel();
+                clearBtn.style.display = 'none';
+                hideSearchResults();
+            });
+            
+            const carouselContainer = document.querySelector('.carousel-container');
+            carouselContainer.addEventListener('mouseenter', stopAutoScroll);
+            carouselContainer.addEventListener('mouseleave', startAutoScroll);
+            
+            // Make functions globally available
+            window.selectSearchResult = selectSearchResult;
+        }
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            nextSlide();
+            stopAutoScroll();
+            setTimeout(startAutoScroll, 3000);
+        });
+        document.getElementById('prevBtn').addEventListener('click', () => {
+            prevSlide();
+            stopAutoScroll();
+            setTimeout(startAutoScroll, 3000);
+        });
+        document.getElementById('favoritesNextBtn').addEventListener('click', () => {
+            nextFavoritesSlide();
+            if (favoritesAutoScrollInterval) {
+                clearInterval(favoritesAutoScrollInterval);
+                setTimeout(startFavoritesAutoScroll, 3000);
+            }
+        });
+        document.getElementById('favoritesPrevBtn').addEventListener('click', () => {
+            prevFavoritesSlide();
+            if (favoritesAutoScrollInterval) {
+                clearInterval(favoritesAutoScrollInterval);
+                setTimeout(startFavoritesAutoScroll, 3000);
+            }
+        });
+        document.getElementById('pinnedNextBtn').addEventListener('click', () => {
+            nextPinnedSlide();
+            if (pinnedAutoScrollInterval) {
+                clearInterval(pinnedAutoScrollInterval);
+                setTimeout(startPinnedAutoScroll, 3000);
+            }
+        });
+        document.getElementById('pinnedPrevBtn').addEventListener('click', () => {
+            prevPinnedSlide();
+            if (pinnedAutoScrollInterval) {
+                clearInterval(pinnedAutoScrollInterval);
+                setTimeout(startPinnedAutoScroll, 3000);
+            }
+        });
+        document.getElementById('recentlyPlayedNextBtn').addEventListener('click', () => {
+            nextRecentlyPlayedSlide();
+            if (recentlyPlayedAutoScrollInterval) {
+                clearInterval(recentlyPlayedAutoScrollInterval);
+                setTimeout(startRecentlyPlayedAutoScroll, 3000);
+            }
+        });
+        document.getElementById('recentlyPlayedPrevBtn').addEventListener('click', () => {
+            prevRecentlyPlayedSlide();
+            if (recentlyPlayedAutoScrollInterval) {
+                clearInterval(recentlyPlayedAutoScrollInterval);
+                setTimeout(startRecentlyPlayedAutoScroll, 3000);
+            }
+        });
+        function viewAllGames(category) {
+            if (category === 'favorites' || category === 'pinned' || category === 'recent') {
+                let sectionId;
+                if (category === 'favorites') sectionId = 'favorites-section';
+                else if (category === 'pinned') sectionId = 'pinned-section';
+                else if (category === 'recent') sectionId = 'recently-played-section';
+                
+                const section = document.getElementById(sectionId);
+                if (section) {
+                    section.scrollIntoView({ behavior: 'smooth' });
+                }
+                return;
+            }
+            
+            // Handle featured games (shows all games)
+            if (category === 'featured') {
+                showAllGamesModal('Featured Games', filteredGames, 'star');
+                return;
+            }
+            
+            const categoryData = categories[category];
+            if (!categoryData) return;
+            
+            // Set view all mode flag
+            isViewAllMode = true;
+            
+            const modal = document.createElement('div');
+            modal.className = 'view-all-modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>
+                            <i data-lucide="${getCategoryIcon(category)}"></i>
+                            ${categoryData.name}
+                        </h2>
+                        <button class="close-btn" onclick="closeViewAll()">
+                            <i data-lucide="x"></i>
+                        </button>
+                    </div>
+                    <div class="view-all-grid" id="viewAllGrid">
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            const grid = document.getElementById('viewAllGrid');
+            categoryData.games.forEach((game) => {
+                const gameCard = document.createElement('div');
+                gameCard.className = 'game-card';
+                const isFavorite = favoriteGames.some(fav => fav.id === game.id);
+                const isPinned = pinnedGames.some(pin => pin.id === game.id);
+                gameCard.innerHTML = `
+                    <div class="game-image">
+                        <img src="${game.image}" alt="${game.title}" loading="lazy">
+                        <div class="game-overlay">
+                            <div class="game-carbon-overlay">${game.title}</div>
+                            <button class="play-btn" onclick="handleGameClick(${game.id})">
+                                <i data-lucide="play"></i>
+                            </button>
+                        </div>
+                        ${isSignedIn ? `
+                        <button class="favorite-btn ${isFavorite ? 'active' : ''}" onclick="toggleFavorite(${game.id})">
+                            <i data-lucide="heart"></i>
+                        </button>
+                        <button class="pin-btn ${isPinned ? 'active' : ''}" onclick="togglePin(${game.id})">
+                            <i data-lucide="pin"></i>
+                        </button>` : `
+                        <button class="auth-required-btn" onclick="authUI.showModal(false)" title="Sign in to favorite games">
+                            <i data-lucide="heart"></i>
+                        </button>
+                        <button class="auth-required-btn" onclick="authUI.showModal(false)" title="Sign in to pin games">
+                            <i data-lucide="pin"></i>
+                        </button>`}
+                    </div>
+                `;
+                grid.appendChild(gameCard);
+            });
+            lucide.createIcons();
+        }
+        function getCategoryIcon(category) {
+            const icons = {
+                'action': 'zap',
+                'arcade': 'gamepad-2',
+                'puzzle': 'puzzle',
+                'sports': 'trophy',
+                'racing': 'car',
+                'strategy': 'chess'
+            };
+            return icons[category] || 'gamepad-2';
+        }
+        function closeViewAll() {
+            const modal = document.querySelector('.view-all-modal');
+            if (modal) {
+                modal.remove();
+            }
+            // Reset view all mode flag
+            isViewAllMode = false;
+        }
+        
+        function showAllGamesModal(title, gamesList, icon) {
+            // Set view all mode flag
+            isViewAllMode = true;
+            
+            const modal = document.createElement('div');
+            modal.className = 'view-all-modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>
+                            <i data-lucide="${icon}"></i>
+                            ${title}
+                        </h2>
+                        <button class="close-btn" onclick="closeViewAll()">
+                            <i data-lucide="x"></i>
+                        </button>
+                    </div>
+                    <div class="view-all-grid" id="viewAllGrid">
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            const grid = document.getElementById('viewAllGrid');
+            gamesList.forEach((game) => {
+                const gameCard = document.createElement('div');
+                gameCard.className = 'game-card';
+                const isFavorite = favoriteGames.some(fav => fav.id === game.id);
+                const isPinned = pinnedGames.some(pin => pin.id === game.id);
+                gameCard.innerHTML = `
+                    <div class="game-image">
+                        <img src="${game.image}" alt="${game.title}" loading="lazy">
+                        <div class="game-overlay">
+                            <div class="game-carbon-overlay">${game.title}</div>
+                            <button class="play-btn" onclick="handleGameClick(${game.id})">
+                                <i data-lucide="play"></i>
+                            </button>
+                        </div>
+                        ${isSignedIn ? `
+                        <button class="favorite-btn ${isFavorite ? 'active' : ''}" onclick="toggleFavorite(${game.id})">
+                            <i data-lucide="heart"></i>
+                        </button>
+                        <button class="pin-btn ${isPinned ? 'active' : ''}" onclick="togglePin(${game.id})">
+                            <i data-lucide="pin"></i>
+                        </button>` : `
+                        <button class="auth-required-btn" onclick="authUI.showModal(false)" title="Sign in to favorite games">
+                            <i data-lucide="heart"></i>
+                        </button>
+                        <button class="auth-required-btn" onclick="authUI.showModal(false)" title="Sign in to pin games">
+                            <i data-lucide="pin"></i>
+                        </button>`}
+                    </div>
+                `;
+                grid.appendChild(gameCard);
+            });
+            lucide.createIcons();
+        }
+        
+        function handleGameClick(gameId) {
+            if (isViewAllMode) {
+                // In view all mode, directly start the game
+                startGame(gameId);
+            } else {
+                // In normal mode, show the preview popup
+                showGamePreview(gameId);
+            }
+        }
+        
+        function openSettings() {
+            window.location.href = 'settings.html';
+        }
+        function showGamePreview(gameId) {
+            const game = games.find(g => g.id == gameId);
+            if (!game) return;
+            const modal = document.getElementById('gamePreviewModal');
+            const gameImage = document.getElementById('previewGameImage');
+            const gameTitle = document.getElementById('previewGameTitle');
+            const gameCategory = document.getElementById('previewGameCategory');
+            const playBtn = document.getElementById('previewPlayBtn');
+            gameImage.src = game.image;
+            gameImage.alt = game.title;
+            gameTitle.textContent = game.title;
+            gameCategory.textContent = game.category || 'Unknown';
+            playBtn.onclick = function() {
+                startGame(game.id);
+            };
+            modal.classList.add('show');
+            lucide.createIcons();
+        }
+        function closeGamePreview() {
+            const modal = document.getElementById('gamePreviewModal');
+            modal.classList.remove('show');
+        }
+        async function startGame(gameId) {
+            const game = games.find(g => g.id == gameId);
+            if (game) {
+                await userDataService.addToRecentlyPlayed(game);
+                renderRecentlyPlayedGames();
+                
+                // Store game data in localStorage for cross-tab sync
+                localStorage.setItem('currentlyPlaying', JSON.stringify({
+                    id: game.id,
+                    title: game.title,
+                    category: game.category,
+                    image: game.image,
+                    startedAt: new Date().toISOString()
+                }));
+                
+                // Notify parent window about game starting
+                if (window.opener) {
+                    window.opener.postMessage({
+                        type: 'gameStarted',
+                        game: {
+                            id: game.id,
+                            title: game.title,
+                            category: game.category,
+                            image: game.image
+                        }
+                    }, '*');
+                }
+                
+                // Also try to notify any other windows
+                window.postMessage({
+                    type: 'gameStarted',
+                    game: {
+                        id: game.id,
+                        title: game.title,
+                        category: game.category,
+                        image: game.image
+                    }
+                }, '*');
+            }
+            showLoadingScreen();
+            closeGamePreview();
+            setTimeout(() => {
+                window.open(`play.html?id=${gameId}`, '_blank');
+            }, 1000);
+        }
+        function showLoadingScreen() {
+            const loadingOverlay = document.createElement('div');
+            loadingOverlay.className = 'loading-overlay';
+            loadingOverlay.id = 'gameLoadingOverlay';
+            loadingOverlay.innerHTML = `
+                <div class="loading-spinner">
+                    <i data-lucide="loader-2"></i>
+                </div>
+                <p>Starting game...</p>
+            `;
+            document.body.appendChild(loadingOverlay);
+            lucide.createIcons();
+        }
+        async function toggleFavorite(gameId) {
+            if (!isSignedIn) {
+                authUI.showModal(false);
+                return;
+            }
+            const game = games.find(g => g.id == gameId);
+            if (!game) return;
+            const isCurrentlyFavorite = favoriteGames.some(fav => fav.id == gameId);
+            try {
+                if (isCurrentlyFavorite) {
+                    await userDataService.removeFromFavorites(game);
+                    favoriteGames = favoriteGames.filter(fav => fav.id != gameId);
+                } else {
+                    await userDataService.addToFavorites(game);
+                    favoriteGames.push(game);
+                }
+                renderAllSections();
+                lucide.createIcons();
+            } catch (error) {
+                console.error('Error toggling favorite:', error);
+                alert('Failed to update favorites. Please try again.');
+            }
+        }
+        async function togglePin(gameId) {
+            if (!isSignedIn) {
+                authUI.showModal(false);
+                return;
+            }
+            const game = games.find(g => g.id == gameId);
+            if (!game) return;
+            const isCurrentlyPinned = pinnedGames.some(pin => pin.id == gameId);
+            try {
+                if (isCurrentlyPinned) {
+                    await userDataService.removeFromPinned(game);
+                    pinnedGames = pinnedGames.filter(pin => pin.id != gameId);
+                } else {
+                    await userDataService.addToPinned(game);
+                    pinnedGames.push(game);
+                }
+                renderAllSections();
+                lucide.createIcons();
+            } catch (error) {
+                console.error('Error toggling pin:', error);
+                alert('Failed to update pinned games. Please try again.');
+            }
+        }
+        
+        function bookmarkGame(gameId) {
+            const game = games.find(g => g.id == gameId);
+            if (!game) return;
+            
+            // Create bookmark data
+            const bookmark = {
+                id: `game_${gameId}_${Date.now()}`,
+                title: game.title,
+                url: game.url,
+                icon: 'gamepad-2',
+                image: game.image,
+                type: 'game',
+                gameId: gameId
+            };
+            
+            // Add to bookmarks
+            const bookmarks = JSON.parse(localStorage.getItem('bookmarks') || '[]');
+            bookmarks.push(bookmark);
+            localStorage.setItem('bookmarks', JSON.stringify(bookmarks));
+            
+            // Show success message
+            showNotification('Game bookmarked successfully!', 'success');
+            
+            // Trigger storage event for other tabs
+            window.dispatchEvent(new StorageEvent('storage', {
+                key: 'bookmarks',
+                newValue: JSON.stringify(bookmarks)
+            }));
+        }
+        
+        function showNotification(message, type = 'info') {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.innerHTML = `
+                <div class="notification-content">
+                    <i data-lucide="${type === 'success' ? 'check-circle' : 'info'}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            // Add to page
+            document.body.appendChild(notification);
+            lucide.createIcons();
+            
+            // Show notification
+            setTimeout(() => notification.classList.add('show'), 100);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+        
+        window.toggleFavorite = toggleFavorite;
+        window.togglePin = togglePin;
+        window.bookmarkGame = bookmarkGame;
+        window.showGamePreview = showGamePreview;
+        window.closeGamePreview = closeGamePreview;
+        window.startGame = startGame;
+        window.playRandomGame = playRandomGame;
+        window.viewAllGames = viewAllGames;
+        window.closeViewAll = closeViewAll;
+        window.handleGameClick = handleGameClick;
+        window.authUI = authUI;
+        window.openSettings = openSettings;
+        // Listen for storage changes to sync with main browser
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'currentlyPlaying') {
+                // Notify parent window about game activity changes
+                if (window.opener) {
+                    window.opener.postMessage({
+                        type: 'gameActivityUpdate',
+                        game: e.newValue ? JSON.parse(e.newValue) : null
+                    }, '*');
+                }
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTheme();
+            setupPanicKey();
+            loadGames();
+            lucide.createIcons();
+        });
+    </script>
+    <div class="game-preview-modal" id="gamePreviewModal">
+        <div class="preview-content">
+            <div class="preview-image">
+                <img id="previewGameImage" src="" alt="" loading="lazy">
+            </div>
+            <div class="preview-info">
+                <h2 id="previewGameTitle">Game Title</h2>
+                <p id="previewGameCategory" class="preview-category">Category</p>
+                <div class="preview-actions">
+                    <button class="preview-play-btn" id="previewPlayBtn">
+                        <i data-lucide="play"></i>
+                        Play Game
+                    </button>
+                    <button class="preview-close-btn" onclick="closeGamePreview()">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
